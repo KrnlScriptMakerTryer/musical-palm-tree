@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLUX 2 Image Generator</title>
+  <style>
+    body {
+      background: #0b0b0b;
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      width: 90%;
+      max-width: 400px;
+      margin: 5px 0;
+    }
+    img {
+      margin-top: 20px;
+      max-width: 100%;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>FLUX 2 Image Generator</h1>
+
+  <input id="prompt" placeholder="Enter prompt..." />
+  <br>
+  <button onclick="generate()">Generate</button>
+
+  <p id="status"></p>
+  <img id="result" />
+
+  <script>
+    const API_KEY = "pk_live_Y2xlcmsuaGlnZ3NmaWVsZC5haSQ";
+
+    async function generate() {
+      const prompt = document.getElementById("prompt").value;
+      const status = document.getElementById("status");
+      const img = document.getElementById("result");
+
+      status.textContent = "Generating...";
+      img.src = "";
+
+      try {
+        const res = await fetch("https://api.bfl.ml/v1/flux-pro-1.1", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + API_KEY
+          },
+          body: JSON.stringify({
+            prompt: prompt,
+            width: 1024,
+            height: 1024,
+            steps: 28
+          })
+        });
+
+        const data = await res.json();
+
+        if (!data?.image) {
+          console.error(data);
+          status.textContent = "Error generating image";
+          return;
+        }
+
+        img.src = "data:image/png;base64," + data.image;
+        status.textContent = "Done ✅";
+
+      } catch (e) {
+        console.error(e);
+        status.textContent = "Request failed";
+      }
+    }
+  </script>
+
+</body>
+</html>
